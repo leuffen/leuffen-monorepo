@@ -1,70 +1,94 @@
 import { domReady, markdownToHtml, sleep } from './functions.js';
 import { OfficeHours } from './office-hours.js';
-import type { AnnouncementType } from './types.js';
+import type { AnnouncementMockMode, AnnouncementType } from './types.js';
 
 export class LeuffenAnnouncements extends HTMLElement {
-  private defaultMarkup: string | null = null;
+  private generatedContainer: HTMLDivElement | null = null;
 
   async connectedCallback(): Promise<void> {
     await domReady();
     await sleep(100);
+    if (!this.isConnected) return;
 
-    const dataClass = this.getAttribute('data-class');
-    if (window.openhours === undefined) {
+    const type = this.getAttribute('type');
+    const displayMode = this.getAttribute('display-mode');
+    const mockMode = this.getAttribute('mock-mode') as AnnouncementMockMode | null;
+    const data = OfficeHours.getMockData(mockMode, type) ?? window.openhours;
+    if (data === undefined) {
       console.error('[leuffen-announcements] window.openhours not defined');
       return;
     }
 
-    const type = this.getAttribute('type');
-    if (this.defaultMarkup === null) this.defaultMarkup = this.innerHTML;
+    // Nur der Slot liegt im Shadow DOM; Meldungen und Fallback bleiben im Light DOM.
+    const root = this.shadowRoot ?? this.attachShadow({ mode: 'open' });
+    this.generatedContainer?.remove();
+    this.generatedContainer = null;
+    root.replaceChildren();
 
     // Ein explizit deaktivierter Typ darf auch keinen Fallback anzeigen.
-    if (type !== null && window.openhours._features?.[type as AnnouncementType] === false) {
+    if (type !== null && data._features?.[type as AnnouncementType] === false) {
       console.warn(`[leuffen-announcements] Announcement type "${type}" is disabled (window.openhours._features.${type} = false). Nothing will be displayed.`);
       this.classList.add('no-announcements');
-      this.replaceChildren();
+      this.setAttribute('no-announcements', '');
       return;
     }
 
     const openhours = new OfficeHours();
-    openhours.loadStruct(window.openhours);
-    this.innerHTML = '';
+    openhours.loadStruct(data);
+
+    // Das Limit gilt erst nach der Auswahl des Meldungstyps.
+    const max = this.getAttribute('max-announcements');
+    const limit = max === null || max.trim() === '' ? NaN : Number(max);
+    const matching = openhours.getAnnouncements(type);
+    const messages = Number.isSafeInteger(limit) && limit >= 0
+      ? matching.slice(0, limit)
+      : matching;
+    this.classList.toggle('no-announcements', messages.length === 0);
+    this.toggleAttribute('no-announcements', messages.length === 0);
+
+    const slot = document.createElement('slot');
+    root.append(slot);
+    if (messages.length === 0) return;
 
     const announcements = document.createElement('div');
     announcements.dataset['owner'] = 'leuffen-announcements';
+    announcements.slot = 'announcements';
+    slot.name = 'announcements';
+    const dataClass = this.getAttribute('data-class');
     if (dataClass !== null) announcements.className = dataClass;
-    this.append(announcements);
 
-    const messages = openhours.getAnnouncements(type);
-    this.classList.toggle('no-announcements', messages.length === 0);
     for (const message of messages) {
       const item = document.createElement('div');
       item.dataset['owner'] = 'leuffen-announcement';
       item.classList.add(
+        'leuffen-announcement',
         'announcement',
         `announcement-${message.type}`,
         `announcement-variant-${message.variant}`,
       );
+      item.setAttribute('type', message.type);
+      item.setAttribute('variant', message.variant);
       if (message.type === 'vacation' && message.popup) item.classList.add('has-popup');
       if (message.is_closed) item.classList.add('is-closed');
 
-      // Urlaubsbanner zeigen weiterhin nur den Titel; Hinweise auch den Text.
-      const title = document.createElement('p');
-      title.className = 'announcement-title';
+      // Ohne expliziten Modus bleibt die bisherige Darstellung je Typ erhalten.
+      const title = document.createElement('div');
+      title.className = 'leuffen-announcement-title announcement-title';
       title.innerHTML = markdownToHtml(message.title);
       item.append(title);
-      if (message.type !== 'vacation' && message.text) {
+      const showBody = displayMode === 'full' ||
+        (displayMode !== 'title' && message.type !== 'vacation');
+      if (showBody && message.text) {
         const body = document.createElement('div');
-        body.className = 'announcement-text';
+        body.className = 'leuffen-announcement-body announcement-text';
         body.innerHTML = markdownToHtml(message.text.replace(/\n/g, '<br>'));
         item.append(body);
       }
       announcements.append(item);
     }
 
-    if (messages.length === 0) {
-      this.innerHTML = this.defaultMarkup;
-    }
+    this.generatedContainer = announcements;
+    this.append(announcements);
   }
 }
 

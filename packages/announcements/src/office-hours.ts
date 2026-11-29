@@ -1,4 +1,5 @@
 import type {
+  AnnouncementMockMode,
   AnnouncementType,
   AnnouncementVariant,
   LeuOpenHours,
@@ -140,15 +141,63 @@ export class OfficeHours {
     );
   }
 
-  /** Erster aktiver Popup-Hinweis in der Reihenfolge von openhours.vacation. */
-  getActivePopup(date = new Date()): { title: string; text: string } | null {
-    const popup = this.announcements.find(
+  /** Alle aktiven Popups mit ihren Darstellungsvarianten in Dateireihenfolge. */
+  getActivePopups(date = new Date()): Announcement[] {
+    return this.announcements.filter(
       (announcement) =>
         (announcement.type === 'popup' ||
           (announcement.type === 'vacation' && announcement.popup)) &&
         this.activeAt(announcement, date),
     );
+  }
+
+  /** Erster aktiver Popup-Hinweis; bisheriges Rückgabeformat bleibt erhalten. */
+  getActivePopup(date = new Date()): { title: string; text: string } | null {
+    const popup = this.getActivePopups(date)[0];
     return popup ? { title: popup.title, text: popup.text } : null;
+  }
+
+  /**
+   * Erstellt unabhängige Testdaten ohne Datumsgrenzen.
+   * Beispiel: officeHours.loadStruct(OfficeHours.getMockData('multi-msg') ?? {}).
+   */
+  static getMockData(
+    mode: AnnouncementMockMode | null,
+    type: string | null = null,
+  ): LeuOpenHours | undefined {
+    const lorem = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.';
+    if (mode === 'no-msg') return { vacation: [] };
+    if (mode === 'close') {
+      return {
+        vacation: [{
+          title: 'Announcement 1',
+          text: lorem,
+          type: 'vacation',
+          popup: true,
+          is_closed: true,
+          variant: 'warning',
+        }],
+      };
+    }
+    if (mode !== 'single-msg' && mode !== 'multi-msg') return undefined;
+
+    const types: AnnouncementType[] = ['info', 'popup', 'vacation'];
+    const variants: AnnouncementVariant[] = ['info', 'warning', 'danger', 'success'];
+    const selectedType = types.find((value) => value === type);
+    return {
+      vacation: Array.from({ length: mode === 'multi-msg' ? 10 : 1 }, (_, index) => {
+        const announcementType = selectedType ??
+          (mode === 'single-msg' ? 'popup' : types[index % types.length]);
+        return {
+          title: `Announcement ${index + 1}`,
+          text: index % 2 === 0 ? lorem : '',
+          type: announcementType,
+          popup: announcementType === 'vacation',
+          is_closed: false,
+          variant: variants[index % variants.length],
+        };
+      }),
+    };
   }
 
   getUpcomingVacation(interval: TimeInterval | null = null): Vacation[] {

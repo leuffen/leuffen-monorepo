@@ -1,5 +1,6 @@
 export type AnnouncementType = 'vacation' | 'info' | 'popup';
 export type AnnouncementVariant = 'danger' | 'warning' | 'info' | 'success';
+export type AnnouncementMockMode = 'close' | 'no-msg' | 'single-msg' | 'multi-msg';
 
 export interface LeuOpenHour {
   dayOfWeek?: string | number;
