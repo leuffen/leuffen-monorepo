@@ -1,6 +1,7 @@
 import { domReady, sleep } from './functions.js';
 import { LeuffenVacationDialog } from './leuffen-vacation-dialog.js';
 import { OfficeHours } from './office-hours.js';
+import type { AnnouncementMockMode } from './types.js';
 
 export class LeuffenVacationModal extends HTMLElement {
   async connectedCallback(): Promise<void> {
@@ -8,25 +9,29 @@ export class LeuffenVacationModal extends HTMLElement {
     await domReady();
     await sleep(100);
 
-    if (window.openhours === undefined) {
+    if (!this.isConnected) return;
+    const mockMode = this.getAttribute('mock-mode') as AnnouncementMockMode | null;
+    const data = OfficeHours.getMockData(mockMode, 'popup') ?? window.openhours;
+    if (data === undefined) {
       console.error('[leuffen-vacation-modal] window.openhours not defined');
       return;
     }
-    if (!Array.isArray(window.openhours.vacation)) {
-      console.error(
-        '[leuffen-vacation-modal] window.openhours.vacation is not a array',
-      );
-      return;
-    }
+    if (!Array.isArray(data.vacation)) return;
 
     const openhours = new OfficeHours();
-    openhours.loadStruct(window.openhours);
+    openhours.loadStruct(data);
     console.log('[leuffen-vacation-modal] openhours loaded', openhours);
 
-    const popup = openhours.getActivePopup();
-    if (popup !== null) {
+    // show() löst erst nach dem Schließen auf; die nächste Meldung wartet darauf.
+    for (const popup of openhours.getActivePopups()) {
+      if (!this.isConnected) break;
       console.log('[leuffen-vacation-modal] showing announcement modal');
-      await LeuffenVacationDialog.show(popup);
+      await LeuffenVacationDialog.show({
+        title: popup.title,
+        text: popup.text,
+        type: popup.type,
+        variant: popup.variant,
+      });
     }
   }
 }

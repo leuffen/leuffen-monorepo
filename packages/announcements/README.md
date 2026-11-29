@@ -58,7 +58,10 @@ window.openhours = {{ site.data.openhours | jsonify }};
 Ohne `type` zeigt die Liste alle relevanten Meldungstypen an. Mit
 `type="vacation"`, `type="info"` oder `type="popup"` erscheinen nur
 Meldungen dieses Typs. Mehrere Instanzen können dieselbe Datenquelle nutzen.
-Die Fallback-Inhalte bleiben erhalten, wenn keine passende Meldung vorliegt.
+Mit `max-announcements="3"` wird die Liste nach dem Typfilter auf maximal
+drei Meldungen begrenzt. Ohne gültige nichtnegative Ganzzahl gibt es kein
+Limit. Der Wert `0` zeigt keine Meldungen. Die Fallback-Inhalte bleiben
+als normale Slot-Inhalte erhalten, wenn keine passende Meldung vorliegt.
 
 | Typ | Anzeige in der Liste | Automatisches Popup |
 | --- | --- | --- |
@@ -68,20 +71,29 @@ Die Fallback-Inhalte bleiben erhalten, wenn keine passende Meldung vorliegt.
 
 Leere Datumsgrenzen bedeuten keine zeitliche Begrenzung. `till` wird wie
 bisher bis zum Ende des Tages berücksichtigt. Nur Urlaub mit `is_closed:
-true` markiert die Praxis als geschlossen; der erste aktive Popup-Eintrag
-wird wie bisher über den programmgesteuerten Dialog geöffnet.
+true` markiert die Praxis als geschlossen. Der Modal-Controller zeigt alle
+aktiven Popups in Dateireihenfolge nacheinander an, jeweils erst nach dem
+Schließen des vorherigen Nextrap-Dialogs. Die Variante bestimmt Icon und
+Farbe im Dialogtitel (Theme-Variablen `--nt-danger`, `--nt-warning`,
+`--nt-info`, `--nt-success`).
 
 ## CSS-Klassen
 
 `data-class` bleibt die Klasse des generierten Listencontainers. Jede
-Meldung ist ein eigenes `div[data-owner="leuffen-announcement"]` mit
-`announcement`, `announcement-vacation`, `announcement-info` oder
-`announcement-popup` und der Variantenklasse
-`announcement-variant-danger`, `announcement-variant-warning`,
-`announcement-variant-info` oder `announcement-variant-success`.
-Urlaub mit aktiviertem Popup erhält zusätzlich `has-popup`, bei
-Schließung zusätzlich `is-closed`. Titel und Text haben die Klassen
-`announcement-title` bzw. `announcement-text`.
+Meldung ist ein eigenes `div.leuffen-announcement[type][variant]` im
+Light DOM, mit `data-owner="leuffen-announcement"`. Die Attribute `type`
+und `variant` entsprechen der YAML-Datei. Die bisherigen Klassen
+`announcement`, `announcement-<type>` und
+`announcement-variant-<variant>` bleiben erhalten. Urlaub mit aktiviertem
+Popup erhält zusätzlich `has-popup`, bei Schließung zusätzlich
+`is-closed`. Titel und optionaler Text sind DIVs mit den Klassen
+`leuffen-announcement-title` bzw. `leuffen-announcement-body` (zusätzlich
+`announcement-title` und `announcement-text`).
+
+Bei einer leeren Liste setzt der Host sowohl die bisherige Klasse
+`no-announcements` als auch das gleichnamige Attribut. Der normale
+Slot zeigt den authored Fallback; explizit deaktivierte Typen bleiben
+wie bisher vollständig leer.
 
 ```css
 leuffen-announcements.no-announcements {
@@ -99,6 +111,31 @@ leuffen-announcements.no-announcements {
 }
 ```
 
+## Mock-Modus
+
+Zum Testen des Layouts ohne echte Daten setzen beide Elemente das
+Attribut `mock-mode`:
+
+| Wert | Testdaten |
+| --- | --- |
+| `close` | Unbefristete Schließungsmeldung (Urlaub mit Popup) |
+| `no-msg` | Keine Meldungen, Fallback sichtbar |
+| `single-msg` | Eine Meldung mit Titel und Lorem-Ipsum-Text |
+| `multi-msg` | Zehn Meldungen, mit und ohne Text, in allen Varianten |
+
+```html
+<leuffen-announcements type="info" mock-mode="multi-msg" max-announcements="3">
+  Keine aktuellen Hinweise
+</leuffen-announcements>
+
+<leuffen-vacation-modal mock-mode="multi-msg"></leuffen-vacation-modal>
+```
+
+Der Mock-Modus ersetzt die Datenquelle nur für das jeweilige Element
+und verändert `window.openhours` nicht. Ein gesetzter Typ bestimmt den
+Mock-Typ (außer bei `close`); der Modal-Controller testet die Popup-Typen.
+Ohne Mock-Modus gelten die normalen Daten.
+
 ## OfficeHours
 
 ```ts
@@ -109,7 +146,8 @@ if (window.openhours) {
   officeHours.loadStruct(window.openhours);
   const notices = officeHours.getAnnouncements('info');
   const upcomingVacations = officeHours.getUpcomingVacation(null);
-  const activePopup = officeHours.getActivePopup();
+  const activePopup = officeHours.getActivePopup(); // Bisherige API: erstes Popup
+  const activePopups = officeHours.getActivePopups(); // Alle aktiven Popups
 }
 ```
 
