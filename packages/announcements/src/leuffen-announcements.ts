@@ -11,6 +11,7 @@ export class LeuffenAnnouncements extends HTMLElement {
     if (!this.isConnected) return;
 
     const type = this.getAttribute('type');
+    const displayMode = this.getAttribute('display-mode');
     const mockMode = this.getAttribute('mock-mode') as AnnouncementMockMode | null;
     const data = OfficeHours.getMockData(mockMode, type) ?? window.openhours;
     if (data === undefined) {
@@ -70,12 +71,14 @@ export class LeuffenAnnouncements extends HTMLElement {
       if (message.type === 'vacation' && message.popup) item.classList.add('has-popup');
       if (message.is_closed) item.classList.add('is-closed');
 
-      // Urlaubsbanner zeigen weiterhin nur den Titel; Hinweise auch den Text.
+      // Ohne expliziten Modus bleibt die bisherige Darstellung je Typ erhalten.
       const title = document.createElement('div');
       title.className = 'leuffen-announcement-title announcement-title';
       title.innerHTML = markdownToHtml(message.title);
       item.append(title);
-      if (message.type !== 'vacation' && message.text) {
+      const showBody = displayMode === 'full' ||
+        (displayMode !== 'title' && message.type !== 'vacation');
+      if (showBody && message.text) {
         const body = document.createElement('div');
         body.className = 'leuffen-announcement-body announcement-text';
         body.innerHTML = markdownToHtml(message.text.replace(/\n/g, '<br>'));

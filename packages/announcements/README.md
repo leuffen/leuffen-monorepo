@@ -63,7 +63,17 @@ drei Meldungen begrenzt. Ohne gültige nichtnegative Ganzzahl gibt es kein
 Limit. Der Wert `0` zeigt keine Meldungen. Die Fallback-Inhalte bleiben
 als normale Slot-Inhalte erhalten, wenn keine passende Meldung vorliegt.
 
-| Typ | Anzeige in der Liste | Automatisches Popup |
+`display-mode="title"` zeigt unabhängig vom Typ nur den Titel;
+`display-mode="full"` zeigt den Titel und den Text, sofern vorhanden.
+Ohne gültigen Modus bleibt die bisherige typspezifische Darstellung erhalten.
+Die Option beeinflusst nur die Liste, nicht die Popup-Dialoge.
+
+```html
+<leuffen-announcements type="info" display-mode="title"></leuffen-announcements>
+<leuffen-announcements type="vacation" display-mode="full"></leuffen-announcements>
+```
+
+| Typ | Anzeige ohne Display Mode | Automatisches Popup |
 | --- | --- | --- |
 | `vacation` | Titel, auch vor dem Beginn | Bei `popup: true` im aktiven Zeitraum |
 | `info` | Titel und Text im aktiven Zeitraum | Nein |

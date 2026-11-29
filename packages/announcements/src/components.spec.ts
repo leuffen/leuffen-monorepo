@@ -52,6 +52,40 @@ describe('announcement components', () => {
       announcements.querySelector('[data-owner="leuffen-announcements"]'),
     ).not.toBeNull();
     expect(announcements.classList.contains('no-announcements')).toBe(false);
+    expect(announcements.querySelector('.leuffen-announcement-body')).toBeNull();
+  });
+
+  it('shows only the title in title mode, even when text is available', async () => {
+    window.openhours = {
+      vacation: [{ type: 'info', title: 'Hinweis', text: 'Beschreibung' }],
+    };
+    const announcements = new LeuffenAnnouncements();
+    announcements.setAttribute('display-mode', 'title');
+    document.body.append(announcements);
+
+    await initializeComponents();
+
+    expect(announcements.querySelector('.leuffen-announcement-title')?.textContent).toBe('Hinweis');
+    expect(announcements.querySelector('.leuffen-announcement-body')).toBeNull();
+  });
+
+  it('shows vacation text in full mode without creating an empty body', async () => {
+    window.openhours = {
+      vacation: [
+        { type: 'vacation', title: 'Urlaub', text: 'Beschreibung' },
+        { type: 'vacation', title: 'Nur Titel' },
+      ],
+    };
+    const announcements = new LeuffenAnnouncements();
+    announcements.setAttribute('display-mode', 'full');
+    document.body.append(announcements);
+
+    await initializeComponents();
+
+    const items = announcements.querySelectorAll('.leuffen-announcement');
+    expect(items).toHaveLength(2);
+    expect(items[0].querySelector('.leuffen-announcement-body')?.textContent).toBe('Beschreibung');
+    expect(items[1].querySelector('.leuffen-announcement-body')).toBeNull();
   });
 
   it('retains the authored fallback when no vacation is upcoming', async () => {
