@@ -1,6 +1,6 @@
 {
   "name": "@leuffen/announcements",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Time-bound announcements and vacation replacement information for practice websites.",
   "repository": {
     "type": "git",
