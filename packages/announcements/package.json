@@ -9,7 +9,11 @@
   },
   "type": "module",
   "sideEffects": [
-    "./index.js"
+    "./index.js",
+    "./index.ts",
+    "./src/leuffen-announcements.{js,ts}",
+    "./src/leuffen-vacation-dialog.{js,ts}",
+    "./src/leuffen-vacation-modal.{js,ts}"
   ],
   "main": "./index.js",
   "module": "./index.js",
