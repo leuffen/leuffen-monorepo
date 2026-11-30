@@ -1,3 +1,7 @@
+## 1.1.1 (2026-11-30)
+
+This was a version bump only for announcements to align it with other projects, there were no code changes.
+
 ## 1.1.0 (2026-11-30)
 
 ### 🚀 Features
