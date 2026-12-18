@@ -3,7 +3,7 @@ import { LeuffenVacationDialog } from './leuffen-vacation-dialog.js';
 import { OfficeHours } from './office-hours.js';
 import type { AnnouncementMockMode } from './types.js';
 
-/** <leuffen-vacation-modal remember-close> merkt geschlossene Popups pro Tab. */
+/** <leuffen-vacation-modal remember-close="yes"> merkt geschlossene Popups pro Tab. */
 export class LeuffenVacationModal extends HTMLElement {
   async connectedCallback(): Promise<void> {
     this.style.display = 'none';
@@ -23,7 +23,7 @@ export class LeuffenVacationModal extends HTMLElement {
     openhours.loadStruct(data);
     console.log('[leuffen-vacation-modal] openhours loaded', openhours);
 
-    const rememberClose = this.hasAttribute('remember-close');
+    const rememberClose = this.getAttribute('remember-close') === 'yes';
 
     // show() löst erst nach dem Schließen auf; die nächste Meldung wartet darauf.
     for (const popup of openhours.getActivePopups()) {
