@@ -52,13 +52,14 @@ window.openhours = {{ site.data.openhours | jsonify }};
 <leuffen-announcements type="popup"></leuffen-announcements>
 
 <!-- Geschlossene Popups optional für die Tab-Sitzung ausblenden -->
-<leuffen-vacation-modal remember-close></leuffen-vacation-modal>
+<leuffen-vacation-modal remember-close="yes"></leuffen-vacation-modal>
 ```
 
-Mit `remember-close` merkt sich der Modal-Controller jedes geschlossene Popup
-im `sessionStorage` des Tabs. Neue oder geänderte Meldungen erscheinen wieder.
-Ohne Attribut oder bei gesperrtem Storage erscheinen aktive Popups bei jedem
-Seitenaufruf. Die Meldungsliste bleibt unverändert.
+Nur `remember-close="yes"` speichert geschlossene Popups im `sessionStorage`
+des Tabs. Neue oder geänderte Meldungen erscheinen wieder. Standard ist
+`remember-close="no"`. Bei fehlendem, leerem oder ungültigem Attribut oder
+gesperrtem Storage erscheinen aktive Popups bei jedem Seitenaufruf.
+Die Meldungsliste bleibt unverändert.
 
 Ohne `type` zeigt die Liste alle relevanten Meldungstypen an. Mit
 `type="vacation"`, `type="info"` oder `type="popup"` erscheinen nur
