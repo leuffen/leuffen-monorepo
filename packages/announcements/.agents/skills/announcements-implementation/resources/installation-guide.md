@@ -52,10 +52,15 @@ pro Seite eingebunden.
 
 Jede Meldung erhält ein eigenes DIV mit `announcement-<type>` und
 `announcement-variant-<variant>` (danger, warning, info, success);
-`data-class` bleibt die Containerklasse. Urlaub zeigt nur den Titel,
-auch im Voraus; Hinweise und Popup-Meldungen zeigen Titel und Text im
-aktiven Zeitraum. Leere Datumsgrenzen sind unbegrenzt. `popup: true`
-aktiviert bei Urlaub den Dialog, `is_closed: true` die Schließung.
+`data-class` bleibt die Containerklasse. Urlaub zeigt standardmäßig nur den Titel.
+
+Bei Urlaub ist `till` erforderlich. Ohne `from` erscheint der Titel sofort.
+Das Urlaubs-Pop-up beginnt innerhalb des Anzeigezeitraums ab `popup_from`
+oder ersatzweise `from`. Ohne Startdatum bleibt es aus. `_features.popup`
+betrifft nur eigenständige Pop-ups. Für die interne Terminbuchung
+(`_features.appointments: true`) begrenzen `closed_from` und `closed_till`
+die Schließung bei `is_closed: true`. Ohne eigene Daten gelten bei
+Altdaten `from` und `till`. Alle Enddaten gelten einschließlich.
 Der Typ `popup` öffnet unabhängig vom gleichnamigen Flag einen Dialog.
 
 Ältere Urlaubseinträge ohne Typ bleiben kompatibel. Weitere CSS-Hooks und

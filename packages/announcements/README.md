@@ -81,13 +81,19 @@ Die Option beeinflusst nur die Liste, nicht die Popup-Dialoge.
 
 | Typ | Anzeige ohne Display Mode | Automatisches Popup |
 | --- | --- | --- |
-| `vacation` | Titel, auch vor dem Beginn | Bei `popup: true` im aktiven Zeitraum |
+| `vacation` | Titel im Anzeigezeitraum | Bei `popup: true` im aktiven Zeitraum |
 | `info` | Titel und Text im aktiven Zeitraum | Nein |
 | `popup` | Titel und Text im aktiven Zeitraum | Im aktiven Zeitraum |
 
-Leere Datumsgrenzen bedeuten keine zeitliche Begrenzung. `till` wird wie
-bisher bis zum Ende des Tages berücksichtigt. Nur Urlaub mit `is_closed:
-true` markiert die Praxis als geschlossen. Der Modal-Controller zeigt alle
+Bei Urlaub ist `till` erforderlich. Ohne `from` erscheint der Titel sofort.
+Das Urlaubs-Pop-up beginnt innerhalb des Anzeigezeitraums ab `popup_from`
+oder ersatzweise `from`. Ohne Startdatum bleibt es aus. `_features.popup`
+betrifft nur eigenständige Pop-ups. Für die interne Terminbuchung
+(`_features.appointments: true`) begrenzen `closed_from` und `closed_till`
+die Schließung bei `is_closed: true`. Ohne eigene Daten gelten bei
+Altdaten `from` und `till`. Alle Enddaten gelten einschließlich.
+
+Der Modal-Controller zeigt alle
 aktiven Popups in Dateireihenfolge nacheinander an, jeweils erst nach dem
 Schließen des vorherigen Nextrap-Dialogs. Die Variante bestimmt Icon und
 Farbe im Dialogtitel (Theme-Variablen `--nt-danger`, `--nt-warning`,
@@ -134,7 +140,7 @@ Attribut `mock-mode`:
 
 | Wert | Testdaten |
 | --- | --- |
-| `close` | Unbefristete Schließungsmeldung (Urlaub mit Popup) |
+| `close` | Schließungsmeldung (Urlaub mit Popup) |
 | `no-msg` | Keine Meldungen, Fallback sichtbar |
 | `single-msg` | Eine Meldung mit Titel und Lorem-Ipsum-Text |
 | `multi-msg` | Zehn Meldungen, mit und ohne Text, in allen Varianten |

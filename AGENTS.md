@@ -52,3 +52,20 @@ Dieses Repository ist ein Library-Projekt. Werden Änderungen von außerhalb die
 ### Sprachregel
 
 Bezeichner, technische Namen, Paketnamen, Optionen und APIs werden immer auf Englisch geschrieben. Kommentare und Demos werden auf Deutsch verfasst, sofern sie sich sinnvoll übersetzen lassen. Logs und Fehlermeldungen bleiben immer auf Englisch. Bestehende englische Texte werden nur geändert, wenn die Änderung das Projekt nicht beeinflusst. `ARCHITECTURE.md`- und `SKILLS.md`-Dateien werden auf Deutsch verfasst.
+
+## Öffnungszeiten und Meldungen
+
+Maßgeblich ist `@leuffen/announcements/openhours.schema.json`.
+In `_data/openhours.yml` steuert `_features` die Meldungstypen `vacation`,
+`info` und `popup` (jeweils standardmäßig aktiv). `popup` schaltet nur
+eigenständige Pop-ups. Das Urlaubs-Pop-up steuert der Eintrag selbst.
+
+Urlaub erscheint ab `from` (leer = sofort) bis einschließlich `till`
+(ohne Enddatum unsichtbar). Das optionale Pop-up startet innerhalb dieses
+Zeitraums ab `popup_from`, sonst ab `from`. Ohne Start kein Pop-up.
+
+Nur `appointments: true` aktiviert im Editor die maschinenlesbaren Zeiten
+und die Praxisschließung für die interne Terminbuchung. Bei `is_closed`
+gelten `closed_from` und `closed_till` unabhängig von der Anzeige.
+Alte Schließungen ohne eigene Daten übernehmen den Anzeigezeitraum.
+Ausgeblendete Daten beim Speichern erhalten.

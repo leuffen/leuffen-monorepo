@@ -10,15 +10,12 @@ _status_values:
   - "Offen"
   - "Nach Vereinbarung"
 
-# Optionale Features des Page Builders; alle standardmäßig true.
-# false blendet den Typ im Editor aus, ohne vorhandene Meldungen zu löschen.
-# <leuffen-announcements type="..."> bleibt bei deaktiviertem Typ leer
-# und gibt eine Warnung in der Browserkonsole aus.
-# Fehlende/auskommentierte Schalter gelten als true.
+# Meldungstypen sind standardmäßig aktiv. Ausgeblendete Daten bleiben erhalten.
 _features:
-  vacation: true # Urlaub / Kurzmeldungen
-  info: true     # Hinweise im Seiteninhalt
-  popup: true    # Eigenständige Popups
+  appointments: true # Nutzt die interne Terminbuchung (Standard: false)
+  vacation: true     # Urlaub / Kurzmeldungen
+  info: true         # Hinweise im Seiteninhalt
+  popup: true        # Nur eigenständige Pop-ups, unabhängig vom Urlaubs-Pop-up
 
 # Sichtbare Tabelle auf der Website. Tag und Uhrzeit sind Freitext.
 table:
@@ -37,8 +34,8 @@ vacation:
   # vacation = Urlaubs-/Kurzmeldung, info = Hinweis, popup = Dialog.
   - type: "vacation"
     # Beginn des Anzeigezeitraums; leer = ohne Startgrenze.
-    from: "2026-12-24"
-    # Letzter Tag einschließlich Tagesende; leer = ohne Endgrenze.
+    from: "2026-12-01"
+    # Letzter Tag einschließlich Tagesende; leer = keine Urlaubsanzeige und kein Pop-up.
     till: "2026-12-31"
     # Überschrift; bei Urlaub Zeitraum im Titel nennen.
     title: "Urlaub vom 24.12. bis 31.12.2026"
@@ -46,8 +43,13 @@ vacation:
     text: "Bitte wenden Sie sich an unsere Vertretung."
     # Nur vacation: zusätzlichen Dialog im Zeitraum öffnen. Bei Altdaten ohne Flag gilt true.
     popup: true
+    # Leer übernimmt from. Ohne beide Startdaten kein Pop-up.
+    popup_from: "2026-12-20"
     # Nur vacation: Praxis im Zeitraum als geschlossen markieren. Bei neuem Format standardmäßig false.
     is_closed: true
+    # In diesem Zeitraum sind keine internen Terminbuchungen möglich.
+    closed_from: "2026-12-24"
+    closed_till: "2026-12-31"
     # Darstellung: danger = kritisch, warning = Warnung, info = Information, success = Erfolg.
     variant: "info"
 
