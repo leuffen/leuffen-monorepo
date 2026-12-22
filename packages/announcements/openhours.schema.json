@@ -95,12 +95,6 @@
           },
           "uniqueItems": true,
           "default": []
-        },
-        "max_selections": {
-          "type": "integer",
-          "minimum": 1,
-          "default": 3,
-          "description": "Maximale Anzahl verschiedener Wunschtermine pro Anfrage."
         }
       },
       "additionalProperties": true,
