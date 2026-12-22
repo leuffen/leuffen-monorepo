@@ -1,5 +1,5 @@
 export type AnnouncementType = 'vacation' | 'info' | 'popup';
-export type AnnouncementVariant = 'danger' | 'warning' | 'info' | 'success';
+export type AnnouncementVariant = string;
 export type AnnouncementMockMode = 'close' | 'no-msg' | 'single-msg' | 'multi-msg';
 
 export interface LeuOpenHour {
@@ -29,7 +29,9 @@ export interface LeuVacation {
 export class LeuOpenHours {
   public _editor?: string;
   /** Optionale Freigaben für den Page-Builder-Editor und explizite Typfilter. */
-  public _features?: Partial<Record<AnnouncementType | 'appointments', boolean>>;
+  public _features?: Partial<Record<AnnouncementType | 'appointments', boolean>> & {
+    variants?: Array<{ value: string; label: string; description: string }>;
+  };
   public table?: Array<{ day: string; time: string }>;
   public _status_values?: string[];
   public json?: LeuOpenHour[];

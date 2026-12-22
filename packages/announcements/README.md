@@ -192,3 +192,22 @@ Urlaubsdaten; `isOpen` berücksichtigt die Schließungsoption.
 | `<liweco-vacation-modal>` | `<leuffen-vacation-modal>` |
 | `window.openhours` | `window.openhours` |
 | `OfficeHours` | `OfficeHours` |
+
+## Listenfilter
+
+`_features.variants` definiert die Kategorien für Mitteilungen. Jeder
+Eintrag enthält `value`, `label` und `description`. Standard sind `info`
+und `warning`. Die Variante `warning` verwendet nur den Titel. Die
+Beschreibung muss zur Platzierung im Template passen. Bestehende Werte
+bleiben erhalten. `variants` am Element filtert kommagetrennt, leer
+bedeutet alle Varianten.
+
+`type`, `variants` und `exclude-variants` akzeptieren durch Komma oder
+Leerzeichen getrennte Werte. Ohne Filter sind alle aktiven Meldungen
+zugelassen. Ausschlüsse haben Vorrang. Erst danach greift `max-announcements`.
+Die Filter wirken nur auf diese Liste, nicht auf den Dialog.
+
+```html
+<leuffen-announcements type="info" variants="warning" display-mode="title"></leuffen-announcements>
+<leuffen-announcements type="info" variants="info,notdienst"></leuffen-announcements>
+```

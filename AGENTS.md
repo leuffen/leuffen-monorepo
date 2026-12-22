@@ -69,3 +69,10 @@ und die Praxisschließung für die interne Terminbuchung. Bei `is_closed`
 gelten `closed_from` und `closed_till` unabhängig von der Anzeige.
 Alte Schließungen ohne eigene Daten übernehmen den Anzeigezeitraum.
 Ausgeblendete Daten beim Speichern erhalten.
+
+`_features.variants` definiert die Kategorien für Mitteilungen. Jeder
+Eintrag enthält `value`, `label` und `description`. Standard sind `info`
+und `warning`. Die Variante `warning` verwendet nur den Titel. Die
+Beschreibung muss zur Platzierung im Template passen. Bestehende Werte
+bleiben erhalten. `variants` am Element filtert kommagetrennt, leer
+bedeutet alle Varianten.
