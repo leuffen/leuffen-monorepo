@@ -72,8 +72,8 @@ describe('announcement components', () => {
   it('shows vacation text in full mode without creating an empty body', async () => {
     window.openhours = {
       vacation: [
-        { type: 'vacation', title: 'Urlaub', text: 'Beschreibung' },
-        { type: 'vacation', title: 'Nur Titel' },
+        { type: 'vacation', till: '2026-08-14', title: 'Urlaub', text: 'Beschreibung' },
+        { type: 'vacation', till: '2026-08-14', title: 'Nur Titel' },
       ],
     };
     const announcements = new LeuffenAnnouncements();
@@ -169,7 +169,10 @@ describe('announcement components', () => {
       vacation: [
         { type: 'popup', title: 'First', variant: 'danger' },
         { type: 'info', title: 'No popup' },
-        { type: 'vacation', title: 'Second', popup: true, variant: 'warning' },
+        {
+          type: 'vacation', title: 'Second', popup: true, variant: 'warning',
+          popup_from: '2026-08-05', till: '2026-08-14',
+        },
         { type: 'popup', title: 'Third', variant: 'success' },
       ],
     };

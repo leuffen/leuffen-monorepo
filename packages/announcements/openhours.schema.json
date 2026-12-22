@@ -27,7 +27,7 @@
     },
     "_features": {
       "type": "object",
-      "description": "Optionale, kundenspezifische Freigabe der Meldungstypen im Page Builder. false blendet den Typ im Editor aus; fehlende Schalter gelten als true. Vorhandene Meldungen werden nicht gelöscht. Ein leuffen-announcements-Element mit explizit deaktiviertem type bleibt leer und gibt eine Warnung in der Browserkonsole aus. Ohne expliziten Typ bleibt die bisherige Darstellung unverändert.",
+      "description": "Meldungstypen sind standardmäßig aktiviert. Deaktivierte Typen bleiben gespeichert. Die interne Terminbuchung wird im Editor explizit aktiviert.",
       "properties": {
         "vacation": {
           "type": "boolean",
@@ -43,6 +43,48 @@
           "type": "boolean",
           "description": "Eigenständige Popups im Editor anbieten.",
           "default": true
+        },
+        "appointments": {
+          "type": "boolean",
+          "description": "Interne Terminbuchung. Zeigt strukturierte Öffnungszeiten und Praxisschließung im Editor.",
+          "default": false
+        },
+        "variants": {
+          "type": "array",
+          "description": "Auswahl für Mitteilungen. Ohne Einträge gelten Information und Warnung.",
+          "items": {
+            "type": "object",
+            "required": [
+              "value",
+              "label",
+              "description"
+            ],
+            "properties": {
+              "value": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9_-]+$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          },
+          "default": [
+            {
+              "value": "info",
+              "label": "Information",
+              "description": "Auf der Startseite vor dem Begrüßungstext. Für Neuigkeiten und geplante Änderungen."
+            },
+            {
+              "value": "warning",
+              "label": "Warnung",
+              "description": "Nur der Titel erscheint auf allen Seiten über der Navigation. Für dringende Hinweise, etwa eine Telefonstörung."
+            }
+          ]
         }
       },
       "additionalProperties": true,
@@ -50,7 +92,8 @@
         {
           "vacation": true,
           "info": true,
-          "popup": true
+          "popup": true,
+          "appointments": true
         },
         {
           "vacation": true,
@@ -223,7 +266,7 @@
               "$ref": "#/definitions/date"
             }
           ],
-          "description": "Erster Tag des Anzeigezeitraums; bei Urlaub Beginn der Aktivierung des optionalen Popups bzw. der Schließung. Leer, wenn keine untere Datumsgrenze gesetzt ist."
+          "description": "Erster Anzeigetag. Leer bedeutet sofort."
         },
         "till": {
           "allOf": [
@@ -231,7 +274,7 @@
               "$ref": "#/definitions/date"
             }
           ],
-          "description": "Letzter Tag des Anzeigezeitraums. Danach soll die Meldung automatisch ausgeblendet werden. Leer, wenn keine obere Datumsgrenze gesetzt ist. Im Editor darf till nicht vor from liegen, wenn beide angegeben sind."
+          "description": "Letzter Anzeigetag einschließlich. Ohne Enddatum bleiben Urlaub und sein Pop-up unsichtbar. Bei info und popup ist das Ende optional."
         },
         "title": {
           "type": "string",
@@ -257,32 +300,54 @@
         },
         "is_closed": {
           "type": "boolean",
-          "description": "Nur für vacation: Praxis im angegebenen Zeitraum als geschlossen markieren. Bei info und popup wird diese Option im Editor nicht angeboten.",
+          "description": "Nur vacation mit interner Terminbuchung. Ohne eigene Schließungsdaten gilt bei Altdaten der Anzeigezeitraum.",
           "default": false
         },
         "variant": {
           "type": "string",
-          "description": "Darstellungsvariante für Hinweise und eigenständige Popups: danger = kritisch, warning = Warnung, info = Information, success = Erfolg. Bei vacation wird die Variante im Editor nicht zur Auswahl angeboten.",
-          "enum": [
-            "danger",
-            "warning",
-            "info",
-            "success"
-          ],
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "description": "Kategorie aus _features.variants. Bestehende andere Werte bleiben erhalten.",
           "default": "info"
+        },
+        "popup_from": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/date"
+            }
+          ],
+          "description": "Optionaler Start des Urlaubs-Pop-ups im Anzeigezeitraum. Leer übernimmt from. Ohne beide Startdaten kein Pop-up."
+        },
+        "closed_from": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/date"
+            }
+          ],
+          "description": "Erster Tag der Praxisschließung für die interne Terminbuchung."
+        },
+        "closed_till": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/date"
+            }
+          ],
+          "description": "Letzter Tag der Praxisschließung einschließlich."
         }
       },
       "additionalProperties": true,
       "examples": [
         {
           "type": "vacation",
-          "from": "2026-12-24",
+          "from": "2026-12-01",
           "till": "2026-12-31",
           "title": "Urlaub vom 24.12. bis 31.12.2026",
           "text": "Bitte wenden Sie sich an unsere Vertretung.",
           "popup": true,
           "is_closed": true,
-          "variant": "info"
+          "variant": "info",
+          "popup_from": "2026-12-20",
+          "closed_from": "2026-12-24",
+          "closed_till": "2026-12-31"
         },
         {
           "type": "vacation",
