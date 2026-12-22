@@ -21,6 +21,7 @@ export interface Vacation {
 export interface Announcement extends Vacation {
   type: AnnouncementType;
   popup: boolean;
+  popupFrom?: Date;
   is_closed: boolean;
   variant: AnnouncementVariant;
 }
@@ -44,10 +45,19 @@ export class OfficeHours {
   private openHours: Map<string, OpenHour[]> = new Map();
   private announcements: Announcement[] = [];
 
+  private closures: Vacation[] = [];
+
+  private static calendarDate(value: string | Date): Date {
+    // Reine Kalendertage beginnen um lokale Mitternacht.
+    return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+      ? new Date(value + 'T00:00:00')
+      : new Date(value);
+  }
+
   private static convertToDateTime(input: Date | string | null): Date | null {
     if (input === null || input === undefined) return null;
     if (input instanceof Date) return input;
-    if (typeof input === 'string') return new Date(input);
+    if (typeof input === 'string') return OfficeHours.calendarDate(input);
     return new Date();
   }
 
@@ -73,13 +83,27 @@ export class OfficeHours {
     text: string,
     options: LeuVacation,
   ): void {
-    // Leere Datumsgrenzen erlauben zeitlich unbegrenzte Meldungen.
-    const fromDate = from === '' ? new Date(-8640000000000000) : new Date(from);
-    const tillDate = till === '' ? new Date(8640000000000000) : new Date(till);
+    const type = options.type ?? 'vacation';
+    const isClosed = type === 'vacation' && (options.is_closed ?? options.type === undefined);
+    // Alte Schließungen verwenden weiterhin den Anzeigezeitraum.
+    if (isClosed) {
+      const start = options.closed_from || from;
+      const end = options.closed_till || till;
+      if (end) {
+        const fromDate = start ? OfficeHours.calendarDate(start) : new Date(-8640000000000000);
+        const tillDate = OfficeHours.calendarDate(end);
+        tillDate.setHours(23, 59, 59, 999);
+        this.closures.push({ fromDate, tillDate, title, text });
+      }
+    }
+
+    if (type === 'vacation' && !till) return;
+    const fromDate = from === '' ? new Date(-8640000000000000) : OfficeHours.calendarDate(from);
+    const tillDate = till === '' ? new Date(8640000000000000) : OfficeHours.calendarDate(till);
     if (!Number.isFinite(fromDate.getTime()) || !Number.isFinite(tillDate.getTime())) return;
     if (till !== '') tillDate.setHours(23, 59, 59, 999);
 
-    const type = options.type ?? 'vacation';
+    const popupStart = options.popup_from || from;
     // Altdaten ohne Typ waren immer Urlaub mit Popup und Schließung.
     this.announcements.push({
       fromDate,
@@ -88,22 +112,18 @@ export class OfficeHours {
       text,
       type,
       popup: options.popup ?? (type === 'vacation'),
-      is_closed: type === 'vacation' && (options.is_closed ?? options.type === undefined),
+      popupFrom: type === 'vacation' && popupStart ? OfficeHours.calendarDate(popupStart) : undefined,
+      is_closed: isClosed,
       variant: options.variant ?? 'info',
     });
   }
 
-  private activeAt(announcement: Announcement, date: Date): boolean {
+  private activeAt(announcement: Vacation, date: Date): boolean {
     return date >= announcement.fromDate && date <= announcement.tillDate;
   }
 
-  private getClosedVacation(date: Date): Announcement | undefined {
-    return this.announcements.find(
-      (announcement) =>
-        announcement.type === 'vacation' &&
-        announcement.is_closed &&
-        this.activeAt(announcement, date),
-    );
+  private getClosedVacation(date: Date): Vacation | undefined {
+    return this.closures.find((closure) => this.activeAt(closure, date));
   }
 
   isVacation(date: Date | string | null = null): boolean {
@@ -127,17 +147,14 @@ export class OfficeHours {
   }
 
   /**
-   * Meldungen für die Seitenbereiche: Urlaub auch im Voraus, andere Typen
-   * nur im aktiven Anzeigezeitraum. Ohne Typ werden alle Typen berücksichtigt.
+   * Meldungen im aktiven Anzeigezeitraum. Ohne Typ werden alle Typen berücksichtigt.
    * Beispiel: officeHours.getAnnouncements('info').
    */
   getAnnouncements(type: string | null = null, date = new Date()): Announcement[] {
     return this.announcements.filter(
       (announcement) =>
         (!type || announcement.type === type) &&
-        (announcement.type === 'vacation'
-          ? announcement.tillDate >= date
-          : this.activeAt(announcement, date)),
+        this.activeAt(announcement, date),
     );
   }
 
@@ -146,7 +163,8 @@ export class OfficeHours {
     return this.announcements.filter(
       (announcement) =>
         (announcement.type === 'popup' ||
-          (announcement.type === 'vacation' && announcement.popup)) &&
+          (announcement.type === 'vacation' && announcement.popup &&
+            announcement.popupFrom !== undefined && date >= announcement.popupFrom)) &&
         this.activeAt(announcement, date),
     );
   }
@@ -158,7 +176,7 @@ export class OfficeHours {
   }
 
   /**
-   * Erstellt unabhängige Testdaten ohne Datumsgrenzen.
+   * Erstellt Testdaten mit dauerhaft aktivem Urlaubszeitraum.
    * Beispiel: officeHours.loadStruct(OfficeHours.getMockData('multi-msg') ?? {}).
    */
   static getMockData(
@@ -166,10 +184,12 @@ export class OfficeHours {
     type: string | null = null,
   ): LeuOpenHours | undefined {
     const lorem = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.';
+    const period = { from: '2000-01-01', till: '9999-12-31' };
     if (mode === 'no-msg') return { vacation: [] };
     if (mode === 'close') {
       return {
         vacation: [{
+          ...period,
           title: 'Announcement 1',
           text: lorem,
           type: 'vacation',
@@ -189,6 +209,7 @@ export class OfficeHours {
         const announcementType = selectedType ??
           (mode === 'single-msg' ? 'popup' : types[index % types.length]);
         return {
+          ...(announcementType === 'vacation' ? period : {}),
           title: `Announcement ${index + 1}`,
           text: index % 2 === 0 ? lorem : '',
           type: announcementType,
@@ -279,6 +300,7 @@ export class OfficeHours {
   loadStruct(inputData: LeuOpenHours): void {
     this.openHours.clear();
     this.announcements = [];
+    this.closures = [];
 
     for (const hour of inputData.json ?? []) {
       if (hour.status !== 'open' && hour.status !== 'Offen') continue;
@@ -291,12 +313,13 @@ export class OfficeHours {
     }
 
     for (const vacation of inputData.vacation ?? []) {
+      if (inputData._features?.[vacation.type ?? 'vacation'] === false) continue;
       this.addAnnouncement(
         vacation.from ?? '',
         vacation.till ?? '',
         vacation.title ?? '',
         vacation.text ?? '',
-        vacation,
+        inputData._features?.appointments === false ? { ...vacation, is_closed: false } : vacation,
       );
     }
   }

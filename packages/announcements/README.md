@@ -51,9 +51,15 @@ window.openhours = {{ site.data.openhours | jsonify }};
 <!-- Optional: Popup-Meldungen zusätzlich im Seiteninhalt -->
 <leuffen-announcements type="popup"></leuffen-announcements>
 
-<!-- Automatisches Popup einmal pro Seite -->
-<leuffen-vacation-modal></leuffen-vacation-modal>
+<!-- Geschlossene Popups optional für die Tab-Sitzung ausblenden -->
+<leuffen-vacation-modal remember-close="yes"></leuffen-vacation-modal>
 ```
+
+Nur `remember-close="yes"` speichert geschlossene Popups im `sessionStorage`
+des Tabs. Neue oder geänderte Meldungen erscheinen wieder. Standard ist
+`remember-close="no"`. Bei fehlendem, leerem oder ungültigem Attribut oder
+gesperrtem Storage erscheinen aktive Popups bei jedem Seitenaufruf.
+Die Meldungsliste bleibt unverändert.
 
 Ohne `type` zeigt die Liste alle relevanten Meldungstypen an. Mit
 `type="vacation"`, `type="info"` oder `type="popup"` erscheinen nur
@@ -75,13 +81,19 @@ Die Option beeinflusst nur die Liste, nicht die Popup-Dialoge.
 
 | Typ | Anzeige ohne Display Mode | Automatisches Popup |
 | --- | --- | --- |
-| `vacation` | Titel, auch vor dem Beginn | Bei `popup: true` im aktiven Zeitraum |
+| `vacation` | Titel im Anzeigezeitraum | Bei `popup: true` im aktiven Zeitraum |
 | `info` | Titel und Text im aktiven Zeitraum | Nein |
 | `popup` | Titel und Text im aktiven Zeitraum | Im aktiven Zeitraum |
 
-Leere Datumsgrenzen bedeuten keine zeitliche Begrenzung. `till` wird wie
-bisher bis zum Ende des Tages berücksichtigt. Nur Urlaub mit `is_closed:
-true` markiert die Praxis als geschlossen. Der Modal-Controller zeigt alle
+Bei Urlaub ist `till` erforderlich. Ohne `from` erscheint der Titel sofort.
+Das Urlaubs-Pop-up beginnt innerhalb des Anzeigezeitraums ab `popup_from`
+oder ersatzweise `from`. Ohne Startdatum bleibt es aus. `_features.popup`
+betrifft nur eigenständige Pop-ups. Für die interne Terminbuchung
+(`_features.appointments: true`) begrenzen `closed_from` und `closed_till`
+die Schließung bei `is_closed: true`. Ohne eigene Daten gelten bei
+Altdaten `from` und `till`. Alle Enddaten gelten einschließlich.
+
+Der Modal-Controller zeigt alle
 aktiven Popups in Dateireihenfolge nacheinander an, jeweils erst nach dem
 Schließen des vorherigen Nextrap-Dialogs. Die Variante bestimmt Icon und
 Farbe im Dialogtitel (Theme-Variablen `--nt-danger`, `--nt-warning`,
@@ -128,7 +140,7 @@ Attribut `mock-mode`:
 
 | Wert | Testdaten |
 | --- | --- |
-| `close` | Unbefristete Schließungsmeldung (Urlaub mit Popup) |
+| `close` | Schließungsmeldung (Urlaub mit Popup) |
 | `no-msg` | Keine Meldungen, Fallback sichtbar |
 | `single-msg` | Eine Meldung mit Titel und Lorem-Ipsum-Text |
 | `multi-msg` | Zehn Meldungen, mit und ohne Text, in allen Varianten |
@@ -180,3 +192,22 @@ Urlaubsdaten; `isOpen` berücksichtigt die Schließungsoption.
 | `<liweco-vacation-modal>` | `<leuffen-vacation-modal>` |
 | `window.openhours` | `window.openhours` |
 | `OfficeHours` | `OfficeHours` |
+
+## Listenfilter
+
+`_features.variants` definiert die Kategorien für Mitteilungen. Jeder
+Eintrag enthält `value`, `label` und `description`. Standard sind `info`
+und `warning`. Die Variante `warning` verwendet nur den Titel. Die
+Beschreibung muss zur Platzierung im Template passen. Bestehende Werte
+bleiben erhalten. `variants` am Element filtert kommagetrennt, leer
+bedeutet alle Varianten.
+
+`type`, `variants` und `exclude-variants` akzeptieren durch Komma oder
+Leerzeichen getrennte Werte. Ohne Filter sind alle aktiven Meldungen
+zugelassen. Ausschlüsse haben Vorrang. Erst danach greift `max-announcements`.
+Die Filter wirken nur auf diese Liste, nicht auf den Dialog.
+
+```html
+<leuffen-announcements type="info" variants="warning" display-mode="title"></leuffen-announcements>
+<leuffen-announcements type="info" variants="info,notdienst"></leuffen-announcements>
+```

@@ -10,7 +10,12 @@ export class LeuffenAnnouncements extends HTMLElement {
     await sleep(100);
     if (!this.isConnected) return;
 
-    const type = this.getAttribute('type');
+    const list = (name: string) =>
+      (this.getAttribute(name) ?? '').split(/[\s,]+/).filter(Boolean);
+    const types = list('type');
+    const type = types.length === 1 ? types[0] : null;
+    const variants = list('variants');
+    const excluded = list('exclude-variants');
     const displayMode = this.getAttribute('display-mode');
     const mockMode = this.getAttribute('mock-mode') as AnnouncementMockMode | null;
     const data = OfficeHours.getMockData(mockMode, type) ?? window.openhours;
@@ -26,8 +31,8 @@ export class LeuffenAnnouncements extends HTMLElement {
     root.replaceChildren();
 
     // Ein explizit deaktivierter Typ darf auch keinen Fallback anzeigen.
-    if (type !== null && data._features?.[type as AnnouncementType] === false) {
-      console.warn(`[leuffen-announcements] Announcement type "${type}" is disabled (window.openhours._features.${type} = false). Nothing will be displayed.`);
+    if (types.length && types.every(value => data._features?.[value as AnnouncementType] === false)) {
+      console.warn(`[leuffen-announcements] Disabled announcement types: ${types.join(', ')}. Nothing will be displayed.`);
       this.classList.add('no-announcements');
       this.setAttribute('no-announcements', '');
       return;
@@ -39,7 +44,11 @@ export class LeuffenAnnouncements extends HTMLElement {
     // Das Limit gilt erst nach der Auswahl des Meldungstyps.
     const max = this.getAttribute('max-announcements');
     const limit = max === null || max.trim() === '' ? NaN : Number(max);
-    const matching = openhours.getAnnouncements(type);
+    const matching = openhours.getAnnouncements(type).filter(message =>
+      (types.length < 2 || types.includes(message.type)) &&
+      (!variants.length || variants.includes(message.variant)) &&
+      !excluded.includes(message.variant),
+    );
     const messages = Number.isSafeInteger(limit) && limit >= 0
       ? matching.slice(0, limit)
       : matching;

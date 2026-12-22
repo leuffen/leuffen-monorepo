@@ -18,7 +18,7 @@ const variants = {
   warning: { icon: '⚠', color: '#946200', label: 'Warnung' },
   info: { icon: 'ℹ', color: '#087990', label: 'Information' },
   success: { icon: '✓', color: '#146c43', label: 'Erfolg' },
-} satisfies Record<AnnouncementVariant, { icon: string; color: string; label: string }>;
+};
 
 export class LeuffenVacationDialog extends NteDialogComponent<
   VacationDialogInput,
@@ -34,7 +34,8 @@ export class LeuffenVacationDialog extends NteDialogComponent<
 
   protected override renderTitle() {
     const variant = this.input.variant ?? 'info';
-    const marker = variants[variant] ?? variants.info;
+    const marker = Object.prototype.hasOwnProperty.call(variants, variant)
+      ? variants[variant as keyof typeof variants] : variants.info;
     return html`<span
       class="leuffen-announcement-title announcement-variant-${variant}"
       type=${this.input.type ?? 'vacation'}
