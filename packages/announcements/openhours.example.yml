@@ -20,6 +20,8 @@ _features:
       label: Warnung
       description: "Nur der Titel erscheint auf allen Seiten über der Navigation. Für dringende Hinweise, etwa eine Telefonstörung."
   appointments: true # Nutzt die interne Terminbuchung (Standard: false)
+  appointment_reasons: ["Kontrolle", "Prophylaxe", "Beratung"]
+  max_selections: 3
   vacation: true     # Urlaub / Kurzmeldungen
   info: true         # Hinweise im Seiteninhalt
   popup: true        # Nur eigenständige Pop-ups, unabhängig vom Urlaubs-Pop-up
@@ -118,6 +120,7 @@ json:
     from: "08:00"
     till: "12:00"
     status: "Offen"
+    reasons: ["Kontrolle", "Prophylaxe"]
 
   # Montagnachmittag; zweites Intervall am selben Tag.
   - dayOfWeek: "1"

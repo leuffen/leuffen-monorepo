@@ -85,6 +85,22 @@
               "description": "Nur der Titel erscheint auf allen Seiten über der Navigation. Für dringende Hinweise, etwa eine Telefonstörung."
             }
           ]
+        },
+        "appointment_reasons": {
+          "type": "array",
+          "description": "Angebotene Termingründe in Anzeigereihenfolge.",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "uniqueItems": true,
+          "default": []
+        },
+        "max_selections": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 3,
+          "description": "Maximale Anzahl verschiedener Wunschtermine pro Anfrage."
         }
       },
       "additionalProperties": true,
@@ -242,6 +258,16 @@
             "Nach Vereinbarung",
             null
           ]
+        },
+        "reasons": {
+          "type": "array",
+          "description": "Termingründe für dieses Zeitfenster aus _features.appointment_reasons. Leer oder fehlend erlaubt alle konfigurierten Gründe.",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "uniqueItems": true,
+          "default": []
         }
       },
       "additionalProperties": true
